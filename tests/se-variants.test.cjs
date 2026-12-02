@@ -332,3 +332,32 @@ test('a plain file that merely happens to sit one folder deep is not treated as 
   ].map(file);
   assert.equal(loadApp().pairAudioVariants(files).primaryOf.size, 0);
 });
+
+// RJ376956: "音声/SEなし/" and "音声/通常/" — the version folders sit one level below the work
+// root, so the no-SE side climbs only to "音声" and the unmarked "通常" side never matched.
+test('pairs an unmarked sibling folder when the no-SE folder sits one level below the work root', () => {
+  const files = [
+    'RJ376956/音声/通常/トラック1「Title」.wav',
+    'RJ376956/音声/SEなし/トラック1「Title」.wav',
+    'RJ376956/音声/通常/トラック2「Other」.wav',
+    'RJ376956/音声/SEなし/トラック2「Other」.wav',
+  ].map(file);
+  const { primaryOf, filesToProcess } = loadApp().pairAudioVariants(files);
+  assert.equal(primaryOf.size, 2);
+  assert.equal(filesToProcess.length, 2);
+  assert.ok(filesToProcess.every((f) => f.webkitRelativePath.includes('/SEなし/')));
+});
+
+test('a nested no-SE folder still does not guess between two unmarked siblings', () => {
+  const files = [
+    'Work/音声/通常/01.Title.wav',
+    'Work/音声/バイノーラル/01.Title.wav',
+    'Work/音声/SEなし/01.Title.wav',
+  ].map(file);
+  assert.equal(loadApp().pairAudioVariants(files).primaryOf.size, 0);
+});
+
+test('a nested no-SE folder does not reach outside its own parent folder', () => {
+  const files = ['Work/Bonus/01.Title.wav', 'Work/音声/SEなし/01.Title.wav'].map(file);
+  assert.equal(loadApp().pairAudioVariants(files).primaryOf.size, 0);
+});
