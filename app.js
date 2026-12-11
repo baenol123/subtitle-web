@@ -15,7 +15,7 @@ import { toBlobURL } from './vendor/ffmpeg-util/index.js';
 
 // 배포된 버전이 맞는지 사용자·개발자 둘 다 페이지 하단에서 바로 확인할 수 있도록 —
 // 커밋마다 이 값을 올린다 (날짜.그날 몇 번째 배포인지).
-const APP_VERSION = '2026-12-03.1';
+const APP_VERSION = '2026-12-12.1';
 
 const CORE_ESM = 'https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm';
 const GROQ_URL = 'https://api.groq.com/openai/v1/audio/transcriptions';
@@ -552,7 +552,8 @@ async function withRetry(fn, retries = 2) {
     try {
       return await fn();
     } catch (err) {
-      if (cancelled || isFatalApiError(err) || attempt > retries) throw err;
+      // 일일 한도 소진은 다시 보내도 같은 429만 돌아오므로(조각마다 최대 25MB를 헛되이 다시 올림) 바로 멈춘다
+      if (cancelled || isFatalApiError(err) || err instanceof GroqQuotaError || attempt > retries) throw err;
       console.warn(`일시적 오류로 재시도합니다 (${attempt}/${retries}):`, err instanceof Error ? err.message : err);
       await sleep(2000 * attempt);
     }
