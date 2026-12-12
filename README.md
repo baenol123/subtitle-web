@@ -21,6 +21,7 @@ Upload a video or audio file — Whisper AI extracts SRT subtitles, then Gemini 
 ```
 
 - 서버 없는 순수 정적 사이트 (Cloudflare Pages 호스팅)
+- 유일한 서버 코드는 익명 사용량 집계 `functions/api/count.js` (실행 1회 + 완성된 자막 파일 수만 날짜별로 더함, KV 바인딩 `STATS`)
 - API 키는 사용자 브라우저(localStorage)에만 저장
 - SRT / VTT 파일을 올리면 번역만 수행
 

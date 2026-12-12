@@ -58,6 +58,10 @@
   [방침] 광고 없음 — API 키가 localStorage에 있으므로 버전 고정이 안 되는
          외부 스크립트(광고·분석 등)는 넣지 않는다
   [할 일] Search Console 등록 후 색인 생성 확인
+  [할 일] 사용량 집계 켜기 — Cloudflare 대시보드 → Workers 및 Pages → KV에서
+         네임스페이스 생성 → Pages 프로젝트 subtitle-web → 설정 → 바인딩 →
+         KV 네임스페이스 추가 (변수 이름 STATS) → 재배포.
+         집계 결과는 KV 네임스페이스의 day:YYYY-MM-DD 키 ({"runs":실행 수,"files":자막 파일 수})
   [참고] 문의 이메일은 현재 junsige29@gmail.com — 바꾸려면 about/privacy/terms.html에서 수정
 
 ────────────────────────────────────────

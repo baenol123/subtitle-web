@@ -15,7 +15,7 @@ import { toBlobURL } from './vendor/ffmpeg-util/index.js';
 
 // 배포된 버전이 맞는지 사용자·개발자 둘 다 페이지 하단에서 바로 확인할 수 있도록 —
 // 커밋마다 이 값을 올린다 (날짜.그날 몇 번째 배포인지).
-const APP_VERSION = '2026-12-12.1';
+const APP_VERSION = '2026-12-12.2';
 
 const CORE_ESM = 'https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm';
 const GROQ_URL = 'https://api.groq.com/openai/v1/audio/transcriptions';
@@ -2886,6 +2886,23 @@ function pairAudioVariants(files) {
   return { primaryOf, filesToProcess: files.filter(file => !primaryOf.has(file)) };
 }
 
+// 사용량 익명 집계 — "실행 1번에 완성된 자막 파일 N개"라는 숫자만 같은 도메인(/api/count)으로 보낸다.
+// 파일명·내용·API 키·식별자는 보내지 않고, 외부 스크립트도 쓰지 않는다 (functions/api/count.js 참고).
+// 로컬 실행·미리보기 주소에서는 보내지 않고, 실패해도 도구 동작에는 영향이 없다.
+function reportUsage(fileCount) {
+  if (!(fileCount >= 1)) return;
+  if (typeof location === 'undefined' || typeof fetch !== 'function') return;
+  if (!/^(www\.)?makesubtitles\.com$/.test(location.hostname)) return;
+  try {
+    fetch('/api/count', {
+      method: 'POST',
+      body: String(Math.min(fileCount, 1000)),
+      headers: { 'Content-Type': 'text/plain' },
+      keepalive: true,
+    }).catch(() => {});
+  } catch { /* 집계 실패는 무시 */ }
+}
+
 async function run() {
   const skipTranslate = els.skipTranslate.checked;
   const { companionOf, filesToProcess: afterCompanion } = pairCompanionSubtitles(selectedFiles);
@@ -3028,6 +3045,7 @@ async function run() {
 
   // 결과 표시 (부분 완료 포함)
   const okResults = allResults.filter((r) => !r.error);
+  reportUsage(okResults.length);
   if (allResults.length > 0) {
     for (const r of allResults) renderResultRow(r);
     els.resultStats.textContent = T.batchDone(okResults.length, filesToProcess.length + primaryOf.size);
